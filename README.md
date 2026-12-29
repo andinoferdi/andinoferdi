@@ -1,155 +1,49 @@
-<div align="center">
-
-# Hi, I'm Andino Ferdiansah
-
-<a href="https://github.com/DenverCoder1/readme-typing-svg">
-  <img
-    src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=20&pause=1000&color=58A6FF&center=true&vCenter=true&width=720&lines=Informatics+Student+at+Universitas+Airlangga;Building+Useful+Web+and+Mobile+Products;Laravel+%C2%B7+Vue+%C2%B7+React+%C2%B7+Flutter"
-    alt="Typing introduction"
-  />
+<!-- GitHub drops the width and motion conditions when a visitor forces a theme, and the first source of that theme wins. Keep the desktop animations first. -->
+<a href="https://andinoferdi.vercel.app">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference) and (min-width: 641px) and (prefers-color-scheme: dark)" srcset="assets/hero/night.webp">
+    <source media="(prefers-reduced-motion: no-preference) and (min-width: 641px) and (prefers-color-scheme: light)" srcset="assets/hero/evening.webp">
+    <source media="(prefers-reduced-motion: no-preference) and (max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/hero/night-mobile.webp">
+    <source media="(prefers-reduced-motion: no-preference) and (max-width: 640px) and (prefers-color-scheme: light)" srcset="assets/hero/evening-mobile.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero/night-still.webp">
+    <img src="assets/hero/evening-still.webp" width="100%" alt="Night Crossing, Andino Ferdiansah's portfolio: a paper boat with a lantern sails toward small islands. Front-End Developer, Surabaya, Indonesia.">
+  </picture>
 </a>
 
-<br />
+### I build interfaces, and the APIs behind them.
 
-<a href="https://andinoferdi.vercel.app/">
-  <img
-    src="https://img.shields.io/badge/Portfolio-Visit%20Website-181717?style=flat-square&logo=vercel&logoColor=white"
-    alt="Portfolio"
-  />
-</a>
-<a href="https://linkedin.com/in/andinoferdi">
-  <img
-    src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white"
-    alt="LinkedIn"
-  />
-</a>
-<a href="mailto:andinoferdiansah@gmail.com">
-  <img
-    src="https://img.shields.io/badge/Email-Say%20Hello-EA4335?style=flat-square&logo=gmail&logoColor=white"
-    alt="Email"
-  />
-</a>
+I'm Andino, a front-end developer in Surabaya, Indonesia. I work in Next.js, Vue.js and TypeScript, with Laravel and Go on the server. Right now I'm a backend intern at Meda Technology and an Informatics Engineering student at Universitas Airlangga.
 
-<br />
-<br />
+The sea above is my portfolio, [**Night Crossing**](https://andinoferdi.vercel.app): a 3D archipelago you sail through in a paper boat, running in your browser. Its sky follows your GitHub theme here, sunset in light and moonlight in dark.
 
-<img
-  src="https://komarev.com/ghpvc/?username=andinoferdi&label=Profile%20Views&color=0e75b6&style=flat-square"
-  alt="Andino Ferdiansah profile views"
-/>
+[Set sail](https://andinoferdi.vercel.app) &nbsp;·&nbsp; [Read the classic version](https://andinoferdi.vercel.app/classic) &nbsp;·&nbsp; [CV (PDF)](https://andinoferdi.vercel.app/cv/andino-ferdiansah-cv.pdf) &nbsp;·&nbsp; [Email me](mailto:andinoferdiansah@gmail.com)
 
-</div>
+## Selected work
 
----
-
-## A Little About Me
-
-I started programming while studying Software Engineering at SMKN 2 Surabaya. I am now continuing that journey as an Informatics student at Universitas Airlangga.
-
-I enjoy turning ideas into working products, especially web applications with clear workflows, practical features, and intuitive interfaces.
-
-My current focus is backend development with Laravel, modern frontend development with Vue and React, and cross-platform mobile development with Flutter.
-
-Outside programming, I enjoy listening to rock music from the 60s through the 90s.
-
----
-
-## Tech Stack & Tools
-
-These are the technologies and creative tools I have used through coursework, internships, personal projects, and technical experiments.
-
-### Frameworks & Libraries
-
-<p>
-  <img src="https://img.shields.io/badge/Laravel-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel" />
-  <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
-  <img src="https://img.shields.io/badge/Nuxt-00DC82?style=flat-square&logo=nuxt&logoColor=white" alt="Nuxt" />
-  <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/Vue.js-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue.js" />
-  <img src="https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
-  <img src="https://img.shields.io/badge/Bootstrap-7952B3?style=flat-square&logo=bootstrap&logoColor=white" alt="Bootstrap" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/jQuery-0769AD?style=flat-square&logo=jquery&logoColor=white" alt="jQuery" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+<p align="center">
+  <a href="https://mylisttrip.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/mylisttrip-dark.webp"><img src="assets/cards/mylisttrip-light.webp" width="411" alt="MyListTrip, a live travel booking site. Client work: I built the front end and back end of the point-of-sale system with the client's team, in Laravel and Vue.js."></picture></a>
+  <a href="https://kerupukbesuki.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/kerupuk-besuki-dark.webp"><img src="assets/cards/kerupuk-besuki-light.webp" width="411" alt="Sentra Kerupuk Kipas Besuki, a live directory of home-scale cracker producers in East Java. I was the lead developer, with Next.js and GSAP."></picture></a>
+  <a href="https://gass-nyalip.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/gass-nyalip-dark.webp"><img src="assets/cards/gass-nyalip-light.webp" width="411" alt="Gass Nyalip, a 3D racing game in the browser on a coast road in East Java. I built the driving, cars, sound and scenery in Rust and WebGPU, on an engine adapted from the game Low Sun."></picture></a>
+  <a href="https://lumiroom.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/lumiroom-dark.webp"><img src="assets/cards/lumiroom-light.webp" width="411" alt="Lumiroom, a 3D room designer in the browser with every model generated in code. Sole developer, with Nuxt and Three.js."></picture></a>
+  <a href="https://heliora-101.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/heliora-dark.webp"><img src="assets/cards/heliora-light.webp" width="411" alt="Heliora, a 3D solar system that shows where every planet is today. Co-developer, with React and Three.js."></picture></a>
+  <a href="https://github.com/andinoferdi/andino-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/andino-skills-dark.webp"><img src="assets/cards/andino-skills-light.webp" width="411" alt="Andino Skills, evidence-first skills for AI coding agents in English and Indonesian, in Python and JavaScript."></picture></a>
 </p>
 
-### Languages
+## A year at sea
 
-<p>
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css&logoColor=white" alt="CSS3" />
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/PHP-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java" />
-  <img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
-  <img src="https://img.shields.io/badge/Sass-CC6699?style=flat-square&logo=sass&logoColor=white" alt="Sass" />
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night.svg">
+  <img src="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening.svg" width="100%" alt="My GitHub contributions over the last 12 months, drawn as lanterns floating on the sea, with a paper boat sailing past.">
+</picture>
 
-### Backend & Services
+Each lantern is a day I contributed, and it burns brighter the more I did. A [small script](scripts/year-at-sea.mjs) redraws the sea every night.
 
-<p>
-  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Firebase-DD2C00?style=flat-square&logo=firebase&logoColor=white" alt="Firebase" />
-</p>
+## What I work with
 
-### Databases
+- **Interfaces:** Next.js, React, Vue.js, Nuxt, TypeScript, Tailwind CSS
+- **Services:** Laravel, Go, PostgreSQL, MySQL
+- **3D in the browser:** Three.js, GLSL, WebGPU, Rust
 
-<p>
-  <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/MariaDB-003545?style=flat-square&logo=mariadb&logoColor=white" alt="MariaDB" />
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB" />
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-</p>
+## Say hello
 
-### Design & Creative Tools
-
-<p>
-  <img src="https://img.shields.io/badge/Figma-F24E1E?style=flat-square&logo=figma&logoColor=white" alt="Figma" />
-  <img src="https://img.shields.io/badge/Adobe_Illustrator-FF9A00?style=flat-square&logo=adobeillustrator&logoColor=white" alt="Adobe Illustrator" />
-  <img src="https://img.shields.io/badge/Adobe_Photoshop-31A8FF?style=flat-square&logo=adobephotoshop&logoColor=white" alt="Adobe Photoshop" />
-  <img src="https://img.shields.io/badge/Adobe_Premiere_Pro-9999FF?style=flat-square&logo=adobepremierepro&logoColor=white" alt="Adobe Premiere Pro" />
-  <img src="https://img.shields.io/badge/Adobe_Audition-9999FF?style=flat-square&logo=adobeaudition&logoColor=white" alt="Adobe Audition" />
-</p>
-
-### Deployment & Development Tools
-
-<p>
-  <img src="https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white" alt="Git" />
-  <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
-  <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
-  <img src="https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white" alt="Netlify" />
-</p>
-
----
-
-## GitHub Activity
-
-<div align="center">
-  
-<img
-  src="https://streak-stats.demolab.com?user=andinoferdi&theme=radical&hide_border=true&border_radius=4.6"
-  alt="Andino's GitHub contribution streak"
-/>
-
-</div>
-
----
-
-## Let's Connect
-
-I am open to discussing web development, student projects, open-source collaboration, and interesting product ideas.
-
-<p>
-  <a href="https://andinoferdi.vercel.app/">Portfolio</a>
-  ·
-  <a href="https://linkedin.com/in/andinoferdi">LinkedIn</a>
-  ·
-  <a href="https://instagram.com/andinoferdi">Instagram</a>
-  ·
-  <a href="https://www.youtube.com/@andinoferdi">YouTube</a>
-  ·
-  <a href="mailto:andinoferdiansah@gmail.com">Email</a>
-</p>
+Write to [andinoferdiansah@gmail.com](mailto:andinoferdiansah@gmail.com) or find me on [LinkedIn](https://www.linkedin.com/in/andinoferdi). I'm also on [Instagram](https://www.instagram.com/andinoferdi) and [YouTube](https://www.youtube.com/@andinoferdi).
