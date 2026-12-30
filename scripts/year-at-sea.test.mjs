@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchCalendar, renderSea } from "./year-at-sea.mjs";
+import { fetchCalendar, openFilm, STILL_AT } from "./year-at-sea.mjs";
+import { ALL_LIT, DISSOLVE, DURATION, FPS, boatAt, cameraAt, countAt, layout, monthAt, riseAt } from "./year-at-sea/story.js";
 
 /** `weeks` full weeks from Sunday 2026-01-04; `count(i)` gives day i its contributions. */
 function calendar(weeks, count) {
@@ -14,45 +15,74 @@ function calendar(weeks, count) {
   const total = list.flatMap((w) => w.contributionDays).reduce((sum, d) => sum + d.contributionCount, 0);
   return { totalContributions: total, weeks: list };
 }
-const lanterns = (svg) => svg.match(/class="lantern /g)?.length ?? 0;
+const frames = Array.from({ length: DURATION * FPS + 1 }, (_, i) => i / FPS);
 
-test("lights one lantern per active day", () => {
-  const svg = renderSea(calendar(53, (i) => (i % 3 === 0 ? i + 1 : 0)), "night");
-  assert.equal(lanterns(svg), 124); // 371 days, every third from day 0: ceil(371 / 3)
+test("floats one lantern per active day", () => {
+  assert.equal(layout(calendar(53, (i) => (i % 3 === 0 ? i + 1 : 0))).length, 124); // ceil(371 / 3)
 });
 
-test("a year without contributions is still a sea, with no broken numbers", () => {
-  const svg = renderSea(calendar(53, () => 0), "night");
-  assert.equal(lanterns(svg), 0);
-  assert.match(svg, /<svg/);
-  assert.doesNotMatch(svg, /NaN|Infinity|undefined/);
+test("a year without contributions is still a film, with the count at 0", () => {
+  const empty = calendar(53, () => 0);
+  assert.deepEqual(layout(empty), []);
+  for (const t of frames) assert.equal(countAt([], 0, t), 0);
 });
 
-test("54 weeks stay inside the picture", () => {
-  const svg = renderSea(calendar(54, () => 1), "evening");
-  const xs = [...svg.matchAll(/class="lantern [^"]*" transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
-  assert.equal(xs.length, 378);
-  assert.ok(Math.min(...xs) > 0 && Math.max(...xs) < 1664);
-});
-
-test("shows the total with a thousands separator", () => {
-  const data = { ...calendar(53, () => 1), totalContributions: 2035 };
-  assert.match(renderSea(data, "night"), />2,035</);
-});
-
-test("is self-contained: GitHub shows it through <img>, where outside files and scripts do not load", () => {
-  for (const theme of ["night", "evening"]) {
-    const svg = renderSea(calendar(53, (i) => i % 9), theme).replace("http://www.w3.org/2000/svg", "");
-    assert.doesNotMatch(svg, /https?:|<script|<foreignObject|@import/);
-    assert.match(svg, /prefers-reduced-motion/);
+test("the count starts at 0, never falls and is the real total once every day is lit", () => {
+  for (const weeks of [53, 54]) {
+    const year = calendar(weeks, (i) => (i * 7) % 23);
+    const lanterns = layout(year);
+    const counts = frames.map((t) => countAt(lanterns, year.totalContributions, t));
+    assert.equal(counts[0], 0);
+    counts.forEach((count, i) => i && assert.ok(count >= counts[i - 1], `falls at ${frames[i]} s`));
+    assert.ok(lanterns.every((lantern) => lantern.lit < ALL_LIT));
+    assert.equal(counts[Math.ceil(ALL_LIT * FPS)], year.totalContributions);
   }
 });
 
-test("rejects an unknown theme", () => {
-  assert.throws(() => renderSea(calendar(1, () => 1), "noon"), /unknown theme: noon/);
+test("the count ends on GitHub's own total even when the days add up to less", () => {
+  const year = { ...calendar(53, () => 1), totalContributions: 2041 };
+  assert.equal(countAt(layout(year), 2041, STILL_AT), 2041);
 });
 
-test("rejects when GitHub answers with an error, so the last good image stays", async () => {
+test("lanterns light in the order of the year, and the month follows them", () => {
+  const year = calendar(52, () => 1);
+  const mean = (list) => list.reduce((sum, lantern) => sum + lantern.lit, 0) / list.length;
+  const lanterns = layout(year);
+  assert.ok(mean(lanterns.slice(0, 70)) < mean(lanterns.slice(150, 220)));
+  assert.ok(mean(lanterns.slice(150, 220)) < mean(lanterns.slice(-70)));
+  assert.equal(monthAt(year, 0), "Jan 2026");
+  assert.equal(monthAt(year, ALL_LIT), "Jan 2027"); // the last of 52 weeks from 4 January ends on 2 January
+});
+
+test("every lantern floats until the lift and is in the air before the dissolve, busier days higher", () => {
+  const lanterns = layout(calendar(54, (i) => (i % 2 ? 1 : 30)));
+  for (const lantern of lanterns) {
+    assert.equal(riseAt(lantern, ALL_LIT), 0);
+    assert.ok(riseAt(lantern, DURATION - DISSOLVE) > 1);
+  }
+  const place = { lift: 9, r: 0.5 };
+  assert.ok(riseAt({ ...place, warmth: 1 }, 12) > riseAt({ ...place, warmth: 0.2 }, 12));
+});
+
+test("the film ends looking the way it begins, so it can loop, and nothing jumps on the way", () => {
+  for (const tall of [false, true]) {
+    const [first, last] = [cameraAt(0, tall), cameraAt(DURATION, tall)];
+    for (const key of ["yaw", "pitch", "fov"]) assert.ok(Math.abs(first[key] - last[key]) < 1e-6, key);
+    for (let i = 1; i < frames.length; i++) {
+      const [a, b] = [cameraAt(frames[i - 1], tall), cameraAt(frames[i], tall)];
+      assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1.5, `camera jumps at ${frames[i]} s`);
+      const step = boatAt(frames[i]) - boatAt(frames[i - 1]);
+      assert.ok(step >= 0 && step < 1, `boat jumps at ${frames[i]} s`);
+    }
+  }
+});
+
+test("rejects an unknown theme or shape before it opens a browser", async () => {
+  await assert.rejects(openFilm(calendar(1, () => 1), "noon", "wide"), /unknown theme: noon/);
+  await assert.rejects(openFilm(calendar(1, () => 1), "night", "round"), /unknown shape: round/);
+});
+
+test("rejects when GitHub answers with an error, so the last good film stays", async () => {
   const answer = (status, body) => async () => new Response(JSON.stringify(body), { status });
   await assert.rejects(fetchCalendar("x", "t", answer(502, {})), /GitHub answered 502/);
   await assert.rejects(fetchCalendar("x", "t", answer(200, { errors: [{ message: "Bad" }] })), /Bad/);

@@ -6,29 +6,58 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/year-at-sea.yml"]
+    paths: ["scripts/**", "package*.json", ".github/workflows/year-at-sea.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: year-at-sea
 
 jobs:
-  draw:
+  film:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        theme: [night, evening]
+        shape: [wide, tall]
     steps:
       - uses: actions/checkout@v7
-      - run: node --test scripts/year-at-sea.test.mjs
-      - run: node scripts/year-at-sea.mjs "$GITHUB_REPOSITORY_OWNER" dist
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # Chrome is already on the machine, ffmpeg is not.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - run: node scripts/year-at-sea.mjs "$GITHUB_REPOSITORY_OWNER" dist ${{ matrix.theme }} ${{ matrix.shape }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.theme }}-${{ matrix.shape }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 3
+
+  # Runs only when all four films are done, so a failed night keeps the last good ones.
+  publish:
+    needs: film
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
       # One commit that is replaced every day, on a branch that holds nothing else.
       - name: Publish to the output branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           cd dist
+          ls -l
           git init --quiet --initial-branch=output
           git add .
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Draw the year at sea"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Film the year at sea"
           git push --quiet --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output

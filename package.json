@@ -1,0 +1,12 @@
+{
+  "name": "year-at-sea",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/year-at-sea.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.0",
+    "three": "0.186.1"
+  }
+}

@@ -32,11 +32,15 @@ The sea above is my portfolio, [**Night Crossing**](https://andinoferdi.vercel.a
 ## A year at sea
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night.svg">
-  <img src="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening.svg" width="100%" alt="My GitHub contributions over the last 12 months, drawn as lanterns floating on the sea, with a paper boat sailing past.">
+  <source type="image/avif" media="(prefers-reduced-motion: no-preference) and (min-width: 641px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night.avif">
+  <source type="image/avif" media="(prefers-reduced-motion: no-preference) and (min-width: 641px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening.avif">
+  <source type="image/avif" media="(prefers-reduced-motion: no-preference) and (max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night-mobile.avif">
+  <source type="image/avif" media="(prefers-reduced-motion: no-preference) and (max-width: 640px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening-mobile.avif">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night-still.webp">
+  <img src="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening-still.webp" width="100%" alt="A short film of my last 12 months on GitHub: a paper boat sails past floating lanterns, one for each day I contributed. They light up as it passes, then all rise into the sky.">
 </picture>
 
-Each lantern is a day I contributed, and it burns brighter the more I did. A [small script](scripts/year-at-sea.mjs) redraws the sea every night.
+Each lantern is a day I contributed. It lights as the boat passes, and the busier the day, the higher it climbs. A [small script](scripts/year-at-sea.mjs) films the sea again every night.
 
 ## What I work with
 
