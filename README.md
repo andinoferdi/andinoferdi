@@ -37,10 +37,10 @@ The sea above is my portfolio, [**Night Crossing**](https://andinoferdi.vercel.a
   <source type="image/avif" media="(prefers-reduced-motion: no-preference) and (max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night-mobile.avif">
   <source type="image/avif" media="(prefers-reduced-motion: no-preference) and (max-width: 640px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening-mobile.avif">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-night-still.webp">
-  <img src="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening-still.webp" width="100%" alt="A short film of my last 12 months on GitHub: a paper boat sails past floating lanterns, one for each day I contributed. They light up as it passes, then all rise into the sky.">
+  <img src="https://raw.githubusercontent.com/andinoferdi/andinoferdi/output/year-at-sea-evening-still.webp" width="100%" alt="A short film of my last 12 months on GitHub: a paper boat with a candle in it waits on a dark sea. Lanterns light up from the horizon toward it, one for each day I contributed, then all rise into the sky.">
 </picture>
 
-Each lantern is a day I contributed. It lights as the boat passes, and the busier the day, the higher it climbs. A [small script](scripts/year-at-sea.mjs) films the sea again every night.
+Each lantern is a day I contributed, and the busier the day, the faster it climbs. I built the sea [in Python](scripts/year-at-sea/sea.py) and rendered it in Blender. A [small script](scripts/year-at-sea.mjs) updates the count every night.
 
 ## What I work with
 

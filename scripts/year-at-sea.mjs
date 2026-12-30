@@ -1,20 +1,24 @@
-// Films the last twelve months of GitHub contributions as lanterns on the sea of Night Crossing.
+// Lays tonight's contribution count over the film of the sea, which Blender rendered beforehand (year-at-sea/shoot.mjs).
 // GITHUB_TOKEN=... node scripts/year-at-sea.mjs <login> <output folder> [night|evening] [wide|tall]
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, readFile, rename } from "node:fs/promises";
-import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, extname, join, normalize, sep } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { DURATION, FPS } from "./year-at-sea/story.js";
+import { ALL_LIT, DISSOLVE, DURATION, FPS, LIFT, clamp, countAt, layout, monthAt, smooth } from "./year-at-sea/story.js";
 
-const FILM = fileURLToPath(new URL("./year-at-sea/", import.meta.url));
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".woff2": "font/woff2" };
+const HOME = fileURLToPath(new URL("./year-at-sea/", import.meta.url));
 export const THEMES = ["night", "evening"];
 export const SHAPES = ["wide", "tall"];
+export const SIZES = { wide: [1664, 700], tall: [900, 820] };
 /** The moment shown when motion is off: the lanterns in the air, the count complete. */
-export const STILL_AT = 12.4;
+export const STILL_AT = 11.2;
+/** GitHub's page behind the rounded corners, and the shade that keeps the words readable on the sky. */
+const PAGE = { night: ["#0d1117", "rgba(2, 8, 14, 0.10)"], evening: ["#ffffff", "rgba(38, 14, 34, 0.34)"] };
+
+export const nameOf = (theme, shape) => `${theme}${shape === "tall" ? "-mobile" : ""}`;
+export const plateOf = (theme, shape) => join(HOME, "plates", `${nameOf(theme, shape)}.mp4`);
 
 const QUERY = `query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
   totalContributions weeks { contributionDays { date weekday contributionCount } } } } } }`;
@@ -32,61 +36,94 @@ export async function fetchCalendar(login, token, request = fetch) {
   return data.user.contributionsCollection.contributionCalendar;
 }
 
-/** Serves the film's page, three.js and the calendar to Chrome, on this machine only. */
-async function serve(calendar) {
-  const three = join(dirname(createRequire(import.meta.url).resolve("three")), "..");
-  const server = createServer(async (request, response) => {
-    const path = decodeURIComponent(new URL(request.url, "http://film").pathname);
-    try {
-      const [root, name] = path.startsWith("/three/") ? [three, path.slice(7)] : [FILM, path === "/" ? "index.html" : path.slice(1)];
-      const file = normalize(join(root, name));
-      if (!file.startsWith(normalize(root + sep))) throw new Error("outside the film");
-      const body = path === "/calendar.json" ? JSON.stringify(calendar) : await readFile(file);
-      response.writeHead(200, { "Content-Type": TYPES[extname(path)] ?? "text/html" }).end(body);
-    } catch {
-      response.writeHead(404).end();
-    }
-  }).listen(0, "127.0.0.1");
-  await once(server, "listening");
-  return server;
+/** What is written at `t` seconds. During the dissolve the full count leaves before the next 0 arrives. */
+export function wordsAt(calendar, lanterns, t) {
+  const total = calendar.totalContributions;
+  const x = clamp((t - (DURATION - DISSOLVE)) / DISSOLVE);
+  const again = x > 0.5;
+  const at = again ? t - DURATION : t;
+  return {
+    count: countAt(lanterns, total, at).toLocaleString("en-US"),
+    month: monthAt(calendar, at),
+    ink: Number((again ? smooth(0.5, 1, x) : 1 - smooth(0, 0.5, x)).toFixed(3)),
+    monthInk: Number((again ? 1 : 1 - smooth(ALL_LIT + 0.3, LIFT + 0.3, at)).toFixed(3)),
+  };
 }
 
-/** Opens the film in Chrome and returns `frame(t)`, which gives the picture at `t` seconds as JPEG bytes. */
-export async function openFilm(calendar, theme, shape, { gpu = false } = {}) {
-  if (!THEMES.includes(theme)) throw new Error(`unknown theme: ${theme}`);
-  if (!SHAPES.includes(shape)) throw new Error(`unknown shape: ${shape}`);
-  const { chromium } = createRequire(import.meta.url)("playwright-core");
-  const server = await serve(calendar);
-  // GitHub's machines have no graphics card, so Chrome draws WebGL on the processor.
-  const args = gpu ? ["--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"];
-  const browser = await chromium.launch({ channel: "chrome", args });
-  const close = async () => {
-    await browser.close();
-    server.close();
+/** Runs in Chrome: draws the words and the rounded corners on glass, and returns them as a PNG. */
+function drawWords({ width, height, page, shade, tall, count, month, ink, monthInk }) {
+  const glass = document.createElement("canvas");
+  [glass.width, glass.height] = [width, height];
+  const pen = glass.getContext("2d");
+  const [left, top, big, small] = tall ? [52, 128, 116, 29] : [60, 112, 84, 25];
+  const reach = big * 5.2;
+  const dark = pen.createRadialGradient(0, 0, 0, 0, 0, reach);
+  for (const [at, part] of [[0, 1], [0.35, 0.82], [0.7, 0.3], [1, 0]]) dark.addColorStop(at, shade.replace(/[\d.]+\)$/, (alpha) => `${alpha.slice(0, -1) * part})`));
+  pen.save();
+  pen.translate(left + big, top - big * 0.1);
+  pen.scale(1.5, 0.75);
+  pen.fillStyle = dark;
+  pen.fillRect(-reach, -reach, reach * 2, reach * 2);
+  pen.restore();
+  pen.fillStyle = "#f7f4ee";
+  pen.shadowColor = "rgba(24, 9, 6, 0.62)";
+  const write = (text, y, font, alpha) => {
+    pen.globalAlpha = alpha * ink;
+    pen.font = font;
+    // A wide shadow, then tight ones: lanterns fly behind the words.
+    for (const blur of [26, 9, 4]) {
+      pen.shadowBlur = blur;
+      pen.fillText(text, left, y);
+    }
   };
+  write(count, top, `700 ${big}px Archivo`, 1);
+  write("contributions in 12 months", top + small * 1.75, `500 ${small}px "Geist Mono"`, 0.92);
+  write(month, top + small * 3.3, `500 ${small}px "Geist Mono"`, 0.74 * monthInk);
+  pen.globalAlpha = 1;
+  pen.shadowColor = "transparent";
+  pen.fillStyle = page;
+  pen.beginPath();
+  pen.rect(0, 0, width, height);
+  pen.roundRect(0, 0, width, height, 14);
+  pen.fill("evenodd");
+  return glass.toDataURL("image/png");
+}
+
+/** Opens Chrome with the two typefaces and returns `draw(t)`, which gives the words at `t` seconds as PNG bytes. */
+async function openWords(calendar, theme, shape) {
+  const { chromium } = createRequire(import.meta.url)("playwright-core");
+  const lanterns = layout(calendar);
+  const [archivo, geist] = await Promise.all(["archivo", "geist-mono"].map((name) => readFile(join(HOME, "fonts", `${name}-latin.woff2`), "base64")));
+  const browser = await chromium.launch({ channel: "chrome" });
   try {
-    const page = await browser.newPage();
-    const problems = [];
-    page.on("pageerror", (error) => problems.push(error.message));
-    page.on("console", (message) => message.type() === "error" && !message.location().url.endsWith("/favicon.ico") && problems.push(message.text()));
-    await page.goto(`http://127.0.0.1:${server.address().port}/?theme=${theme}&shape=${shape}`);
-    await page.waitForFunction("window.ready", null, { timeout: 60_000 }).catch((error) => {
-      throw new Error(problems.join("\n") || error.message);
-    });
-    const frame = async (t) => {
-      const url = await page.evaluate((at) => window.drawFrame(at), t);
-      if (problems.length) throw new Error(problems.join("\n"));
-      return Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+    const tab = await browser.newPage();
+    await tab.setContent(`<style>
+      @font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; src: url(data:font/woff2;base64,${archivo}) }
+      @font-face { font-family: "Geist Mono"; font-weight: 100 900; src: url(data:font/woff2;base64,${geist}) }</style>`);
+    const loaded = await tab.evaluate(async () => (await Promise.all([document.fonts.load("700 60px Archivo"), document.fonts.load('500 24px "Geist Mono"')])).flat().length);
+    if (loaded !== 2) throw new Error("a typeface did not load");
+    const [width, height] = SIZES[shape];
+    const [page, shade] = PAGE[theme];
+    let last = "";
+    let picture;
+    const draw = async (t) => {
+      const words = wordsAt(calendar, lanterns, t);
+      if (JSON.stringify(words) !== last) {
+        last = JSON.stringify(words);
+        const url = await tab.evaluate(drawWords, { width, height, page, shade, tall: shape === "tall", ...words });
+        picture = Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+      }
+      return picture;
     };
-    return { frame, close };
+    return { draw, close: () => browser.close() };
   } catch (error) {
-    await close();
+    await browser.close();
     throw error;
   }
 }
 
-function ffmpeg(args) {
-  const child = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: ["pipe", "inherit", "inherit"], env: { ...process.env, SVT_LOG: "1" } });
+export function ffmpeg(args) {
+  const child = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-xerror", "-y", ...args], { stdio: ["pipe", "inherit", "inherit"], env: { ...process.env, SVT_LOG: "1" } });
   child.stdin.on("error", () => {}); // a broken pipe: the exit code tells what went wrong
   const done = new Promise((resolve, reject) => {
     child.on("error", reject);
@@ -96,25 +133,30 @@ function ffmpeg(args) {
   return { stdin: child.stdin, done };
 }
 
-const BT709 = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p10le";
-const COLOR = ["-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709", "-color_range", "tv"];
+/** What every picture becomes before it is encoded: 10-bit video in the web's usual colours. */
+export const BT709 = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p10le";
+export const COLOR = ["-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709", "-color_range", "tv"];
 
-export async function film(calendar, folder, theme, shape, { gpu, crf = 30, log = console.log } = {}) {
+const GLASS = "[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p10le[words];[0:v][words]overlay=format=yuv420p10";
+
+export async function film(calendar, folder, theme, shape, { crf = 25 } = {}) {
+  if (!THEMES.includes(theme)) throw new Error(`unknown theme: ${theme}`);
+  if (!SHAPES.includes(shape)) throw new Error(`unknown shape: ${shape}`);
   await mkdir(folder, { recursive: true });
-  const name = join(folder, `year-at-sea-${theme}${shape === "tall" ? "-mobile" : ""}`);
-  const { frame, close } = await openFilm(calendar, theme, shape, { gpu });
+  const name = join(folder, `year-at-sea-${nameOf(theme, shape)}`);
+  const plate = plateOf(theme, shape);
+  const { draw, close } = await openWords(calendar, theme, shape);
   try {
     if (shape === "wide") {
-      const still = ffmpeg(["-f", "mjpeg", "-i", "-", "-c:v", "libwebp", "-quality", "86", `${name}-still.webp`]);
-      still.stdin.end(await frame(STILL_AT));
+      const still = ffmpeg(["-ss", String(STILL_AT), "-i", plate, "-f", "image2pipe", "-c:v", "png", "-i", "-", "-filter_complex", GLASS, "-frames:v", "1", "-c:v", "libwebp", "-quality", "88", `${name}-still.webp`]);
+      still.stdin.end(await draw(STILL_AT));
       await still.done;
     }
-    const total = Math.round(DURATION * FPS);
-    const encoder = ffmpeg(["-f", "mjpeg", "-framerate", String(FPS), "-i", "-", "-vf", BT709, ...COLOR, "-c:v", "libsvtav1", "-preset", "4", "-crf", String(crf), "-g", String(total), "-loop", "0", `${name}.part.avif`]);
-    const began = Date.now();
+    const total = DURATION * FPS;
+    const encoder = ffmpeg(["-i", plate, "-f", "image2pipe", "-c:v", "png", "-framerate", String(FPS), "-i", "-", "-filter_complex", GLASS, ...COLOR, "-frames:v", String(total),
+      "-c:v", "libsvtav1", "-preset", "4", "-crf", String(crf), "-g", String(total), "-loop", "0", `${name}.part.avif`]);
     for (let i = 0; i < total; i++) {
-      if (!encoder.stdin.write(await frame(i / FPS))) await Promise.race([once(encoder.stdin, "drain"), encoder.done]);
-      if (i % 48 === 47) log(`${theme} ${shape}: ${i + 1}/${total} frames, ${Math.round((Date.now() - began) / (i + 1))} ms each`);
+      if (!encoder.stdin.write(await draw(i / FPS))) await Promise.race([once(encoder.stdin, "drain"), encoder.done]);
     }
     encoder.stdin.end();
     await encoder.done;
@@ -131,6 +173,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(2);
   }
   const calendar = await fetchCalendar(login, process.env.GITHUB_TOKEN);
-  for (const t of theme ? [theme] : THEMES) for (const s of shape ? [shape] : SHAPES) await film(calendar, folder, t, s, { gpu: process.env.FILM_GPU === "1" });
+  for (const t of theme ? [theme] : THEMES) for (const s of shape ? [shape] : SHAPES) await film(calendar, folder, t, s);
   console.log(`${calendar.totalContributions} contributions filmed to ${folder}`);
 }

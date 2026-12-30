@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchCalendar, openFilm, STILL_AT } from "./year-at-sea.mjs";
-import { ALL_LIT, DISSOLVE, DURATION, FPS, boatAt, cameraAt, countAt, layout, monthAt, riseAt } from "./year-at-sea/story.js";
+import { fetchCalendar, film, STILL_AT, wordsAt } from "./year-at-sea.mjs";
+import { ALL_LIT, DISSOLVE, DURATION, FPS, LIFT, boatAt, cameraAt, countAt, fullAt, glowAt, lanternAt, layout, monthAt, riseAt, storyboard } from "./year-at-sea/story.js";
 
 /** `weeks` full weeks from Sunday 2026-01-04; `count(i)` gives day i its contributions. */
 function calendar(weeks, count) {
@@ -54,32 +54,68 @@ test("lanterns light in the order of the year, and the month follows them", () =
   assert.equal(monthAt(year, ALL_LIT), "Jan 2027"); // the last of 52 weeks from 4 January ends on 2 January
 });
 
-test("every lantern floats until the lift and is in the air before the dissolve, busier days higher", () => {
+test("every lantern burns and floats until the lift and is in the air before the dissolve, busier days higher", () => {
   const lanterns = layout(calendar(54, (i) => (i % 2 ? 1 : 30)));
   for (const lantern of lanterns) {
-    assert.equal(riseAt(lantern, ALL_LIT), 0);
+    assert.equal(glowAt(lantern, lantern.lit), 0);
+    assert.ok(glowAt(lantern, ALL_LIT + 0.2) > 0.2);
+    assert.ok(fullAt(lantern, ALL_LIT + 0.9) > 0.94);
+    assert.equal(riseAt(lantern, LIFT), 0);
+    if (lantern.lit > 1) assert.ok(lanternAt(lantern, lantern.lit - 0.5).z < -1, "an unlit lantern shows");
+    assert.ok(lanternAt(lantern, lantern.lit + 0.8).z > -0.15);
     assert.ok(riseAt(lantern, DURATION - DISSOLVE) > 1);
   }
-  const place = { lift: 9, r: 0.5 };
+  const place = { lift: 9, r: 0.5, r2: 0.5, y: 10 };
   assert.ok(riseAt({ ...place, warmth: 1 }, 12) > riseAt({ ...place, warmth: 0.2 }, 12));
+});
+
+test("lanterns never touch each other on the water and leave the boat its lane", () => {
+  const lanterns = layout(calendar(53, () => 1));
+  const crowded = lanterns.flatMap((a, i) => lanterns.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 0.8));
+  assert.equal(crowded.length, 0);
+  for (const lantern of lanterns) assert.ok(Math.abs(lantern.x) > 1.5);
 });
 
 test("the film ends looking the way it begins, so it can loop, and nothing jumps on the way", () => {
   for (const tall of [false, true]) {
     const [first, last] = [cameraAt(0, tall), cameraAt(DURATION, tall)];
-    for (const key of ["yaw", "pitch", "fov"]) assert.ok(Math.abs(first[key] - last[key]) < 1e-6, key);
+    for (const key of ["x", "z", "pitch", "lens"]) assert.ok(Math.abs(first[key] - last[key]) < 0.02, key);
+    assert.ok(Math.abs(first.y - boatAt(0).y - (last.y - boatAt(DURATION).y)) < 0.02, "distance to the boat");
     for (let i = 1; i < frames.length; i++) {
       const [a, b] = [cameraAt(frames[i - 1], tall), cameraAt(frames[i], tall)];
-      assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1.5, `camera jumps at ${frames[i]} s`);
-      const step = boatAt(frames[i]) - boatAt(frames[i - 1]);
-      assert.ok(step >= 0 && step < 1, `boat jumps at ${frames[i]} s`);
+      assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 0.5, `camera jumps at ${frames[i]} s`);
+      const step = boatAt(frames[i]).y - boatAt(frames[i - 1]).y;
+      assert.ok(step >= 0 && step < 0.1, `boat jumps at ${frames[i]} s`);
     }
   }
+  const lantern = layout(calendar(53, () => 5))[200];
+  for (let i = 1; i < frames.length; i++) assert.ok(Math.abs(lanternAt(lantern, frames[i]).z - lanternAt(lantern, frames[i - 1]).z) < 0.7);
+});
+
+test("the storyboard gives Blender every frame, with the run-up for the dissolve, and no broken number", () => {
+  const year = calendar(53, (i) => i % 4);
+  const story = storyboard(year, false);
+  assert.equal(story.times.length, story.lead + DURATION * FPS);
+  assert.equal(story.times[story.lead], 0);
+  assert.equal(story.lanterns.length, layout(year).length);
+  assert.ok(!JSON.stringify(story).includes("null")); // NaN becomes null in JSON
+});
+
+test("the words end on tonight's total, vanish in the dissolve and start again at 0", () => {
+  const year = calendar(53, () => 7);
+  const lanterns = layout(year);
+  const total = year.totalContributions.toLocaleString("en-US");
+  assert.deepEqual(wordsAt(year, lanterns, 0), { count: "0", month: "Jan 2026", ink: 1, monthInk: 1 });
+  assert.deepEqual(wordsAt(year, lanterns, STILL_AT), { count: total, month: "Jan 2027", ink: 1, monthInk: 0 });
+  assert.equal(wordsAt(year, lanterns, DURATION - DISSOLVE / 2).ink, 0);
+  const last = wordsAt(year, lanterns, DURATION - 1 / FPS);
+  assert.equal(last.count, "0");
+  assert.ok(last.ink > 0.9);
 });
 
 test("rejects an unknown theme or shape before it opens a browser", async () => {
-  await assert.rejects(openFilm(calendar(1, () => 1), "noon", "wide"), /unknown theme: noon/);
-  await assert.rejects(openFilm(calendar(1, () => 1), "night", "round"), /unknown shape: round/);
+  await assert.rejects(film(calendar(1, () => 1), "dist", "noon", "wide"), /unknown theme: noon/);
+  await assert.rejects(film(calendar(1, () => 1), "dist", "night", "round"), /unknown shape: round/);
 });
 
 test("rejects when GitHub answers with an error, so the last good film stays", async () => {

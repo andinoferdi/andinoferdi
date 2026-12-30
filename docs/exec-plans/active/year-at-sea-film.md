@@ -1,6 +1,6 @@
 # "A year at sea" as a 3D film
 
-Status: READY FOR DELIVERY
+Status: SUPERSEDED by year-at-sea-blender.md
 Plan Depth: STANDARD
 Spec: "Film 3D penuh", approved in chat on 2026-12-30 after the research report.
 Last Updated: 2026-12-30
